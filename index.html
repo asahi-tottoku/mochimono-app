@@ -56,9 +56,13 @@ ul{list-style:none;margin:0;padding:0}
 .t{font-size:19px;font-weight:700;overflow-wrap:anywhere}
 .row.pop .box{animation:pop .22s ease-out}
 @keyframes pop{50%{transform:scale(1.25)}}
-.sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:18px 6px 6px;border-bottom:1px solid light-dark(#d4dadd,#2a3a43);color:var(--sub);font-size:14px;font-weight:700}
+.sec{display:flex;align-items:center;gap:10px;padding:18px 6px 6px;border-bottom:1px solid light-dark(#d4dadd,#2a3a43);color:var(--sub);font-size:14px;font-weight:700}
 .sec:first-child{padding-top:6px}
+.sec>span:first-child{flex:1;overflow-wrap:anywhere}
 .sec .sc{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 区切りのメニューを開く「⋯」。押せる大きさは44pxのまま、見出しの高さは増やさない */
+.smenu{flex:none;width:44px;height:44px;margin:-12px -6px -10px -4px;border:0;border-radius:50%;background:none;color:var(--sub);font-size:20px;font-weight:900;line-height:1;cursor:pointer}
+.smenu:hover{background:var(--soft)}
 /* 長押し: 文字選択・長押しメニューを出さない */
 .row,.sec,.scene{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #items>li.lifted{display:none}
@@ -140,10 +144,12 @@ form.addbar[hidden]{display:none}
 .btns button{flex:1;min-height:52px;border-radius:14px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--soft)}
 .btns .ok{background:var(--band);border-color:var(--band);color:#fff}
 .btns .ok.red{background:#c62d1f;border-color:#c62d1f}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#13212a;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:11;max-width:calc(100% - 24px)}
+/* 通知: 画面幅いっぱい（左右16px・最大520px）。文は折り返し、「元に戻す」は箱の中に収める */
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;max-width:520px;bottom:96px;background:#13212a;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:11}
+#toastmsg{flex:1;min-width:0;padding:6px 0;line-height:1.45;overflow-wrap:anywhere;word-break:normal;line-break:strict}
 body:not(.listview) .toast{bottom:24px}
 .toast[hidden]{display:none}
-.toast button{background:none;border:0;color:#ffb39c;font-weight:700;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.toast button{flex:none;background:none;border:0;border-radius:10px;color:#ffb39c;font-weight:700;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
 .toast button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.row.pop .box{animation:none}.meter i,.sw,.sw::after{transition:none}.floater{transform:none;transition:none}}
 </style>
@@ -258,7 +264,7 @@ function renderList(L){
   let body;
   const rowH=i=>`<li data-id="${esc(i.id)}"><button class="row${i.d?' on':''}" style="${i.c?'border-left-color:var(--c'+i.c+')':''}" type="button" role="checkbox" aria-checked="${i.d}" data-act="tog" data-id="${esc(i.id)}"><span class="box">${CHECK}</span><span class="t">${esc(i.t)}</span></button></li>`;
   if(!m)body='<li class="empty">下の欄から持ち物を追加してください</li>';
-  else body=groups(L).map(g=>{const a=S.opt.doneLast?[...g.a.filter(i=>!i.d),...g.a.filter(i=>i.d)]:g.a;return (g.h?`<li class="sec" data-id="${esc(g.h.id)}" tabindex="0"><span>${esc(g.h.t)}</span><span class="sc">${g.a.filter(i=>i.d).length} / ${g.a.length}</span></li>`:'')+a.map(rowH).join('')}).join('');
+  else body=groups(L).map(g=>{const a=S.opt.doneLast?[...g.a.filter(i=>!i.d),...g.a.filter(i=>i.d)]:g.a;return (g.h?`<li class="sec" data-id="${esc(g.h.id)}" tabindex="0"><span>${esc(g.h.t)}</span><span class="sc">${g.a.filter(i=>i.d).length} / ${g.a.length}</span><button type="button" class="smenu" data-act="smenu" data-id="${esc(g.h.id)}" aria-label="区切りのメニュー">⋯</button></li>`:'')+a.map(rowH).join('')}).join('');
   $('#main').innerHTML=`<ul id="items">${body}</ul>
   ${m?`<button class="wide" type="button" data-act="reset" ${d?'':'disabled'}>チェックを全部外す</button>`:''}
   <p class="note" id="note">${syncText()}</p>`;
@@ -275,11 +281,14 @@ function change(fn,msg){
 }
 function toast(msg,canUndo){
   $('#toastmsg').textContent=msg;$('#undo').hidden=!canUndo;$('#toast').hidden=false;
-  clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;undoSnap=null},6000);
+  clearTimeout(toastT);toastT=setTimeout(hideToast,6000);
 }
+function hideToast(){clearTimeout(toastT);$('#toast').hidden=true;undoSnap=null}
+// 通知の外を押したら、すぐ消す（押した所の本来の動作はそのまま効く）
+document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.hidden&&!t.contains(e.target))hideToast()},true);
 $('#undo').addEventListener('click',()=>{
   if(!undoSnap)return;
-  const back=clean(JSON.parse(undoSnap));undoSnap=null;$('#toast').hidden=true;
+  const back=clean(JSON.parse(undoSnap));hideToast();
   if(back){S=back;save();render()}
 });
 // 別のタブで変えたら追いかける
@@ -325,7 +334,9 @@ function secMenu(L,h){
   <label for="sname">区切りの名前</label><input id="sname" maxlength="40" value="${esc(h.t)}" enterkeyhint="done" autocomplete="off">
   <div class="tip">${MOVE}<span>見出しを長押ししたまま動かすと、中の持ち物ごと移動します</span></div>
   <button type="button" class="wide danger" data-act="mdel">区切りを外す（中の持ち物は残る）</button>
-  <button type="button" class="wide ok2" data-act="cancel">閉じる</button>`,{kind:'sec',lid:L.id,id:h.id},'区切りのメニュー');
+  <button type="button" class="wide danger" data-act="sdel">区切りを削除（中の持ち物も消す）</button>
+  <button type="button" class="wide ok2" data-act="cancel">閉じる</button>
+  <p class="small">外す・削除しても6秒間は下の「元に戻す」で戻せます</p>`,{kind:'sec',lid:L.id,id:h.id},'区切りのメニュー');
 }
 function settingsSheet(L){
   sheet(`<div class="grab"></div><h2>リストの設定</h2>
@@ -451,6 +462,16 @@ document.addEventListener('click',e=>{
     const L2=ctxList(),x=ctxItem();menuCtx=null;closeSheet();
     if(x)change(()=>L2.items.splice(L2.items.indexOf(x),1),x.h?`区切り「${x.t}」を外しました（中身は残ります）`:`「${x.t}」を削除しました`);
   }
+  else if(act==='sdel'){
+    // 区切りと、次の区切りまでの持ち物を消す
+    const L2=ctxList(),x=ctxItem();menuCtx=null;closeSheet();
+    if(x&&x.h){
+      const k=L2.items.indexOf(x);let e=k+1;while(e<L2.items.length&&!L2.items[e].h)e++;
+      const n=e-k-1;
+      change(()=>L2.items.splice(k,e-k),n?`「${x.t}」と中の持ち物 ${n} 個を削除しました`:`区切り「${x.t}」を削除しました`);
+    }
+  }
+  else if(act==='smenu'&&L)openMenu(id);
   else if(act==='tg'&&L){L.tg=id;save();render()}
   else if(act==='newsec'&&L)newSecSheet(L);
   else if(act==='reset'&&L)confirmBox('チェックを全部外しますか？',`「${L.name}」の項目は残り、チェックだけ外れます。`,'全部外す',()=>change(()=>items(L).forEach(i=>i.d=false),'チェックを全部外しました'));
@@ -484,6 +505,7 @@ document.addEventListener('pointerdown',e=>{
   eat=0; // 次に押したら、前の「離した直後」は終わり
   if(press||!e.isPrimary||!$('#sheet').hidden)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(e.target.closest&&e.target.closest('.smenu'))return; // 「⋯」はタップでメニュー（長押しの対象にしない）
   const el=pressable(e.target);if(!el)return;
   press={el,id:el.dataset.id,pid:e.pointerId,x:e.clientX,y:e.clientY,mode:'wait'};
   press.t=setTimeout(lift,HOLD);

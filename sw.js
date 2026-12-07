@@ -1,5 +1,5 @@
 // 持ち物チェック: 電波がなくても開けるようにする。中身を変えたら VERSION を上げる。
-const VERSION = 'mochimono-v6.0.2';
+const VERSION = 'mochimono-v6.1.0';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
