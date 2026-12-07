@@ -21,7 +21,10 @@
    PICTURE: 使っているリストそのもの。上の帯に残りの数を大きく。
    COLOUR and TYPE: 湖の深い青の帯、白地、朱のチェック。Zen Kaku Gothic New。
    LAYOUT: 1カラム最大640px、下に追加欄を固定。 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1419);--ink:light-dark(#13212a,#e7eef1);--sub:light-dark(#5a6a72,#9fb2ba);--line:light-dark(#e2e7ea,#1e2e36);--soft:light-dark(#f1f4f5,#13222a);--band:#0e3a4a;--band2:#145066;--acc:#ff5a2c;--danger:light-dark(#c62d1f,#ff7a6b)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1419);--ink:light-dark(#13212a,#e7eef1);--sub:light-dark(#5a6a72,#9fb2ba);--line:light-dark(#e2e7ea,#1e2e36);--soft:light-dark(#f1f4f5,#13222a);--band:#0e3a4a;--band2:#145066;--acc:#ff5a2c;--danger:light-dark(#c62d1f,#ff7a6b);
+  /* 持ち物の色 1〜6=淡い 7〜12=濃い（濃い色はダークモードで少し明るくして線を見えるように） */
+  --c1:#f28b8e;--c2:#f7b267;--c3:#f2d24b;--c4:#7ccf9a;--c5:#8fb8f5;--c6:#c4a2ec;
+  --c7:light-dark(#b4232a,#de4a51);--c8:light-dark(#c2560c,#e57a32);--c9:light-dark(#a87a00,#cfa128);--c10:light-dark(#1f7a45,#3aa86a);--c11:light-dark(#1d4ed8,#5b85f2);--c12:light-dark(#6b2fa8,#a066dc)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body.listview{padding-bottom:96px}
@@ -34,9 +37,7 @@ header.band{background:linear-gradient(180deg,var(--band),var(--band2));color:#f
 h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:6px 0 4px;font-weight:900;text-wrap:balance;overflow-wrap:anywhere}
 .sub{margin:4px 0 0;color:#cfe3ea;font-size:15px}
 .memo{margin:4px 0 0;color:#dbeaef;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-.memoin{width:100%;min-height:64px;font-size:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);border-radius:10px;color:#fff;padding:8px 10px;margin:8px 0 2px;resize:vertical}
-.memoin::placeholder{color:#b9cfd7}
-.nameinput{width:100%;font-size:26px;font-weight:900;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);border-radius:10px;color:#fff;padding:6px 10px;margin:6px 0 4px}
+.ghost.dots{flex:none;width:44px;padding:0;border-radius:50%;font-size:22px;font-weight:900;line-height:1}
 .count{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:6px}
 .big{font-size:clamp(30px,9vw,46px);font-weight:900;line-height:1.05;white-space:nowrap}
 .big.done{color:#ffd2c2}
@@ -58,24 +59,45 @@ ul{list-style:none;margin:0;padding:0}
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:18px 6px 6px;border-bottom:1px solid light-dark(#d4dadd,#2a3a43);color:var(--sub);font-size:14px;font-weight:700}
 .sec:first-child{padding-top:6px}
 .sec .sc{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-.erow.eh input{font-weight:900;background:transparent;border-color:light-dark(#c9d1d5,#33444e)}
-.ib.sp{visibility:hidden}
+/* 長押し: 文字選択・長押しメニューを出さない */
+.row,.sec,.scene{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#items>li.lifted{display:none}
+.slot{padding:3px 0}
+.slot span{display:flex;align-items:center;height:100%;padding-left:18px;border:2px dashed var(--acc);border-radius:12px;background:light-dark(#fff3ee,#2a1a14);color:light-dark(#c2410c,#ff9a7a);font-size:13px;font-weight:700}
+.floater{position:fixed;z-index:9;pointer-events:none;background:var(--bg);border-radius:14px;box-shadow:0 14px 30px rgba(14,58,74,.28),0 2px 6px rgba(14,58,74,.18);transform:rotate(-1.5deg) scale(1.03);transition:transform .12s}
+.floater .row{border-bottom:0;border-radius:14px;padding-right:44px}
+.floater .sec{border-bottom:2px solid var(--acc);color:var(--ink);font-weight:900;padding:14px 10px 10px}
+.floater .mv{position:absolute;right:14px;top:50%;width:22px;height:22px;margin-top:-11px;color:var(--sub)}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(154px + env(safe-area-inset-bottom));background:#13212a;color:#fff;border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;z-index:8;pointer-events:none}
+.hint[hidden]{display:none}
 .tgrow{display:flex;gap:8px;overflow-x:auto;max-width:640px;margin:0 auto 8px;padding-bottom:2px;scrollbar-width:none}
 .tgrow[hidden]{display:none}
 .tg{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--sub);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
 .tg.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tg.add{border-style:dashed;color:light-dark(#0e3a4a,#9fd0e0)}
 body.withtg{padding-bottom:142px}
 body.withtg .toast{bottom:142px}
 .empty{color:var(--sub);padding:28px 6px;text-align:center}
-.erow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
-.erow input{flex:1;font-size:17px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);min-height:46px}
-.ib{flex:none;width:44px;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px;cursor:pointer}
-.ib.x{color:var(--danger)}
-.cdot{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px dashed light-dark(#9fb0b8,#4b6170);vertical-align:middle}
-.cdot.set{border:0}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
-.chip{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.45);cursor:pointer}
-.chip.on{border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0}
+.chip{width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer}
+.chip[aria-pressed=true],.csw[aria-pressed=true],.cnone[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.grab{width:44px;height:5px;border-radius:99px;background:light-dark(#d4dadd,#33444e);margin:-10px auto 8px}
+.lab{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+.crow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crow small{color:var(--sub);font-size:13px}
+.cgrid{display:grid;grid-template-columns:34px repeat(6,minmax(0,1fr));gap:8px 6px;align-items:center;justify-items:center}
+.cgrid .lab{justify-self:start;margin:0;font-size:13px;color:var(--sub)}
+.csw{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;border:0;padding:0;cursor:pointer}
+.cnone{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px;padding:0 14px 0 8px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;color:var(--sub);cursor:pointer}
+.cnone i{width:24px;height:24px;border-radius:50%;border:2px dashed light-dark(#9fb0b8,#4b6170)}
+.panel #mname,.panel #sname,.panel #lname{font-size:19px;font-weight:700}
+.panel #lmemo{min-height:80px}
+.tip{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:14px;color:var(--sub)}
+.tip svg{flex:none;width:22px;height:22px;color:var(--ink)}
+.btns .del{color:var(--danger);background:transparent;border-color:light-dark(#f0c4bf,#5a2a25)}
+.wide.ok2{background:var(--band);border-color:var(--band);color:#fff}
+.small{font-size:13px!important;text-align:center;margin-top:10px!important}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin-top:18px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);font-weight:700;cursor:pointer;text-align:left}
 .sw{flex:none;width:48px;height:28px;border-radius:99px;background:light-dark(#c4ced3,#3a4b55);position:relative;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -123,7 +145,7 @@ body:not(.listview) .toast{bottom:24px}
 .toast[hidden]{display:none}
 .toast button{background:none;border:0;color:#ffb39c;font-weight:700;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
 .toast button[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.row.pop .box{animation:none}.meter i,.sw,.sw::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.row.pop .box{animation:none}.meter i,.sw,.sw::after{transition:none}.floater{transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -140,6 +162,7 @@ body:not(.listview) .toast{bottom:24px}
   </div>
 </form>
 <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+<div class="hint" id="hint" role="status" hidden>長押しで並び替え・離すと名前と色</div>
 <div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button type="button" id="undo">元に戻す</button></div>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <script>
@@ -151,8 +174,10 @@ const nid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PAL=[{n:'湖',a:'#0e3a4a',b:'#145066'},{n:'夕焼け',a:'#7a2a14',b:'#983a1e'},{n:'森',a:'#1d4a2d',b:'#285f3b'},{n:'富士',a:'#33396a',b:'#454d88'},{n:'桜',a:'#76304d',b:'#914064'},{n:'墨',a:'#22272b',b:'#343b41'}];
-const ICOL=['','#e5484d','#f5a524','#3b82f6','#30a46c','#8e4ec6'];
-const ICN=['なし','赤','黄','青','緑','紫'];
+// 持ち物の色: 0=なし、1〜6=淡い、7〜12=濃い（実際の色は CSS の --c1〜--c12）
+const ICN=['色なし','淡い赤','淡い橙','淡い黄','淡い緑','淡い青','淡い紫','濃い赤','濃い橙','濃い黄','濃い緑','濃い青','濃い紫'];
+const OLDC=[0,7,3,11,10,12]; // v2 以前の色（1赤 2黄 3青 4緑 5紫）→ 新しい番号
+const MOVE='<svg class="mv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>';
 const mk=(name,arr,c=0)=>({id:nid(),name,c,items:arr.map(t=>({id:nid(),t,d:false,c:0}))});
 const SECS=['道具','服','備品','その他'];
 const CAT={'キャディバッグ':0,'ボール':0,'ティー':0,'グローブ':0,'マーカー':0,'竿':0,'リール':0,'仕掛け':0,'エサ':0,'クーラーボックス':0,'氷':0,'バケツ':0,'ハサミ':0,'ギター':0,'シールド':0,'チューナー':0,'ピック':0,'替え弦':0,'カポ':0,'ストラップ':0,'軍手':0,'ノコギリ':0,'シューズ':1,'帽子':1,'着替え':1,'下着':1,'ライフジャケット':1,'レインウェア':1,'タオル':2,'日焼け止め':2,'財布・カード':2,'スマホ':2,'飲み物':2,'洗面用具':2,'充電器':2,'常備薬':2};
@@ -163,7 +188,7 @@ const sectionize=items=>{
   return out;
 };
 let migrated=false;
-const seed=()=>({at:0,opt:{v:2,addTop:false,doneLast:false},lists:[
+const seed=()=>({at:0,opt:{v:3,addTop:false,doneLast:false,hint:false},lists:[
   mk('ゴルフ',['キャディバッグ','ボール','ティー','グローブ','マーカー','シューズ','帽子','着替え','タオル','日焼け止め','財布・カード','スマホ']),
   mk('釣り',['竿','リール','仕掛け','エサ','クーラーボックス','氷','バケツ','ハサミ','タオル','帽子','ライフジャケット','遊漁券'],3),
   mk('ギター（スタジオ・ライブ）',['ギター','シールド','チューナー','ピック','替え弦','カポ','ストラップ','譜面・メモ'],5),
@@ -174,14 +199,15 @@ const clean=o=>{
   if(!o||!Array.isArray(o.lists))return null;
   const op=o.opt&&typeof o.opt==='object'?o.opt:{};
   const ci=(v,m)=>{v=Number(v)|0;return v>=0&&v<m?v:0};
-  const old=(Number(op.v)|0)<2;if(old)migrated=true;
-  return {at:Number(o.at)||0,opt:{v:2,addTop:!!op.addTop,doneLast:!!op.doneLast},lists:o.lists.filter(l=>l&&typeof l==='object').map(l=>({
+  const v=Number(op.v)|0,old=v<2;if(v<3)migrated=true;
+  const icol=c=>v<3?(OLDC[ci(c,OLDC.length)]):ci(c,ICN.length);
+  return {at:Number(o.at)||0,opt:{v:3,addTop:!!op.addTop,doneLast:!!op.doneLast,hint:!!op.hint},lists:o.lists.filter(l=>l&&typeof l==='object').map(l=>({
     id:/^[a-z0-9]{1,20}$/.test(String(l.id))?String(l.id):nid(),
     name:String(l.name??'').slice(0,80)||'無題',
     c:ci(l.c,PAL.length),
     tg:String(l.tg??'').slice(0,20),
     memo:String(l.memo??'').slice(0,500),
-    items:(arr=>old?sectionize(arr):arr)((Array.isArray(l.items)?l.items:[]).filter(i=>i&&typeof i==='object').map(i=>i.h?{id:String(i.id||nid()).slice(0,20),t:String(i.t??'').slice(0,40)||'区切り',d:false,c:0,h:true}:{id:String(i.id||nid()).slice(0,20),t:String(i.t??'').slice(0,120),d:!!i.d,c:ci(i.c,ICOL.length)}))
+    items:(arr=>old?sectionize(arr):arr)((Array.isArray(l.items)?l.items:[]).filter(i=>i&&typeof i==='object').map(i=>i.h?{id:String(i.id||nid()).slice(0,20),t:String(i.t??'').slice(0,40)||'区切り',d:false,c:0,h:true}:{id:String(i.id||nid()).slice(0,20),t:String(i.t??'').slice(0,120),d:!!i.d,c:icol(i.c)}))
   }))};
 };
 const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
@@ -192,7 +218,7 @@ const target=L=>{const hs=heads(L);return hs.find(h=>h.id===L.tg)||hs[hs.length-
 const groups=L=>{const g=[];let c={h:null,a:[]};L.items.forEach(i=>{if(i.h){if(c.h||c.a.length)g.push(c);c={h:i,a:[]}}else c.a.push(i)});if(c.h||c.a.length)g.push(c);return g};
 const stats=s=>({lists:s.lists.length,items:s.lists.reduce((n,l)=>n+items(l).length,0)});
 const fmt=t=>{if(!t)return '—';const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
-let edit=false,undoSnap=null,toastT=0,saveOk=true,persisted=false;
+let undoSnap=null,toastT=0,saveOk=true,persisted=false,menuCtx=null,press=null,eat=0;
 
 const cur=()=>{const h=location.hash.slice(1);return S.lists.find(l=>'l-'+l.id===h)||null};
 const syncText=()=>saveOk?`この端末に保存${persisted?'（消えにくい設定）':''}・最終更新 ${fmt(S.at)}`:'保存できませんでした（ブラウザの保存領域がいっぱいか、使えない状態です）';
@@ -205,15 +231,17 @@ function render(){
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=p.a;
   $('#pos').textContent=S.opt.addTop?'上に':'下に';$('#pos').setAttribute('aria-label',S.opt.addTop?'リストの上に追加（切り替え）':'リストの下に追加（切り替え）');
   const hs=L?heads(L):[],tg=L&&target(L);
-  $('#tgrow').hidden=!hs.length;document.body.classList.toggle('withtg',!!hs.length);
-  $('#tgrow').innerHTML=hs.length?'<span style="flex:none;align-self:center;color:var(--sub);font-size:13px">追加先</span>'+hs.map(h=>`<button type="button" class="tg${h===tg?' on':''}" data-act="tg" data-id="${esc(h.id)}" aria-pressed="${h===tg}">${esc(h.t)}</button>`).join(''):'';
+  $('#tgrow').hidden=!L;document.body.classList.toggle('withtg',!!L);
+  $('#tgrow').innerHTML=L?(hs.length?'<span style="flex:none;align-self:center;color:var(--sub);font-size:13px">追加先</span>'+hs.map(h=>`<button type="button" class="tg${h===tg?' on':''}" data-act="tg" data-id="${esc(h.id)}" aria-pressed="${h===tg}">${esc(h.t)}</button>`).join(''):'')+'<button type="button" class="tg add" data-act="newsec">＋ 区切り</button>':'';
   if(L)renderList(L);else renderHome();
+  // 初回の案内（1回だけ。見たことは opt.hint に残す）
+  if(L&&!S.opt.hint){S.opt.hint=true;write();const h=$('#hint');h.hidden=false;setTimeout(()=>{h.hidden=true},4500)}
 }
 function renderHome(){
   $('#head').innerHTML=`<h1>持ち物チェック</h1><p class="sub">リスト ${S.lists.length} 件・タップで開く</p>`;
   $('#main').innerHTML=`<ul class="scenes">${S.lists.map(l=>{
     const it=items(l),n=it.length,d=it.filter(i=>i.d).length;
-    return `<li><a class="scene" href="#l-${l.id}"><span class="dot" style="background:${(PAL[l.c]||PAL[0]).a}"></span><span class="nm">${esc(l.name)}</span><span class="ct">${d} / ${n}</span><span class="mini"><i style="width:${n?d/n*100:0}%"></i></span></a></li>`;
+    return `<li><a class="scene" href="#l-${l.id}" data-id="${esc(l.id)}" draggable="false"><span class="dot" style="background:${(PAL[l.c]||PAL[0]).a}"></span><span class="nm">${esc(l.name)}</span><span class="ct">${d} / ${n}</span><span class="mini"><i style="width:${n?d/n*100:0}%"></i></span></a></li>`;
   }).join('')}</ul>
   ${S.lists.length?'':'<p class="empty">リストがありません。下のボタンから作ってください。</p>'}
   <button class="wide add" type="button" data-act="newlist">＋ 新しいリスト</button>
@@ -223,17 +251,16 @@ function renderHome(){
 function renderList(L){
   const it=items(L),n=it.length,d=it.filter(i=>i.d).length,left=n-d,m=L.items.length;
   const big=n===0?'まだ空です':left===0?'全部そろった':`残り ${left}`;
-  $('#head').innerHTML=`<div class="bar"><a class="back" href="#">‹ 一覧へ</a><button class="ghost" type="button" data-act="edit">${edit?'完了':'編集'}</button></div>
-  ${edit?`<input id="lname" class="nameinput" value="${esc(L.name)}" aria-label="リスト名" maxlength="80"><div class="chips" role="group" aria-label="リストの色">${PAL.map((p,k)=>`<button type="button" class="chip${L.c===k?' on':''}" data-act="lc" data-k="${k}" style="background:${p.a}" aria-label="色：${p.n}" aria-pressed="${L.c===k}"></button>`).join('')}</div><textarea id="lmemo" class="memoin" maxlength="500" aria-label="このリストのメモ" placeholder="メモ（集合時間、場所など）">${esc(L.memo||'')}</textarea>`:`<h1>${esc(L.name)}</h1>${L.memo?`<p class="memo">${esc(L.memo)}</p>`:''}`}
+  $('#head').innerHTML=`<div class="bar"><a class="back" href="#">‹ 一覧へ</a><button class="ghost dots" type="button" data-act="settings" aria-label="リストの設定">⋯</button></div>
+  <h1>${esc(L.name)}</h1>${L.memo?`<p class="memo">${esc(L.memo)}</p>`:''}
   <div class="count"><span class="big${n&&!left?' done':''}">${big}</span><span class="frac">${d} / ${n}</span></div>
   <div class="meter"><i style="width:${n?d/n*100:0}%"></i></div>`;
   let body;
-  const rowH=i=>`<li><button class="row${i.d?' on':''}" style="${i.c?'border-left-color:'+ICOL[i.c]:''}" type="button" role="checkbox" aria-checked="${i.d}" data-act="tog" data-id="${esc(i.id)}"><span class="box">${CHECK}</span><span class="t">${esc(i.t)}</span></button></li>`;
+  const rowH=i=>`<li data-id="${esc(i.id)}"><button class="row${i.d?' on':''}" style="${i.c?'border-left-color:var(--c'+i.c+')':''}" type="button" role="checkbox" aria-checked="${i.d}" data-act="tog" data-id="${esc(i.id)}"><span class="box">${CHECK}</span><span class="t">${esc(i.t)}</span></button></li>`;
   if(!m)body='<li class="empty">下の欄から持ち物を追加してください</li>';
-  else if(edit)body=L.items.map((i,k)=>`<li class="erow${i.h?' eh':''}"><input class="et" data-id="${esc(i.id)}" value="${esc(i.t)}" aria-label="${i.h?'区切りの名前':'持ち物の名前'}" maxlength="${i.h?40:120}">${i.h?'<span class="ib sp"></span>':`<button class="ib" type="button" data-act="ic" data-id="${esc(i.id)}" aria-label="色：${ICN[i.c]}（タップで変える）"><span class="cdot${i.c?' set':''}" style="${i.c?'background:'+ICOL[i.c]:''}"></span></button>`}<button class="ib" type="button" data-act="up" data-id="${esc(i.id)}" aria-label="上へ" ${k?'':'disabled'}>↑</button><button class="ib" type="button" data-act="dn" data-id="${esc(i.id)}" aria-label="下へ" ${k<m-1?'':'disabled'}>↓</button><button class="ib x" type="button" data-act="del" data-id="${esc(i.id)}" aria-label="削除">×</button></li>`).join('');
-  else body=groups(L).map(g=>{const a=S.opt.doneLast?[...g.a.filter(i=>!i.d),...g.a.filter(i=>i.d)]:g.a;return (g.h?`<li class="sec"><span>${esc(g.h.t)}</span><span class="sc">${g.a.filter(i=>i.d).length} / ${g.a.length}</span></li>`:'')+a.map(rowH).join('')}).join('');
+  else body=groups(L).map(g=>{const a=S.opt.doneLast?[...g.a.filter(i=>!i.d),...g.a.filter(i=>i.d)]:g.a;return (g.h?`<li class="sec" data-id="${esc(g.h.id)}" tabindex="0"><span>${esc(g.h.t)}</span><span class="sc">${g.a.filter(i=>i.d).length} / ${g.a.length}</span></li>`:'')+a.map(rowH).join('')}).join('');
   $('#main').innerHTML=`<ul id="items">${body}</ul>
-  ${edit?`<button class="toggle" type="button" data-act="donelast" aria-pressed="${S.opt.doneLast}"><span>チェック済みを下にまとめる<br><small style="font-weight:500;color:var(--sub)">全リスト共通</small></span><span class="sw"></span></button><button class="wide add" type="button" data-act="addsec">＋ 区切りを追加</button><button class="wide danger" type="button" data-act="dellist">このリストを削除</button>`:m?`<button class="wide" type="button" data-act="reset" ${d?'':'disabled'}>チェックを全部外す</button>`:''}
+  ${m?`<button class="wide" type="button" data-act="reset" ${d?'':'disabled'}>チェックを全部外す</button>`:''}
   <p class="note" id="note">${syncText()}</p>`;
 }
 
@@ -261,11 +288,70 @@ window.addEventListener('storage',e=>{
   const n=load();if(!n||n.at<=S.at)return;
   S=n;
   const typing=document.activeElement&&document.activeElement.matches('input,select,textarea');
-  if(!typing)render();
+  if(!typing&&!(press&&press.mode==='drag'))render();
 });
 
-function sheet(html){$('#panel').innerHTML=html;$('#sheet').hidden=false}
-function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML='';onOk=null}
+// シート。ctx があるときは、閉じる・差し替えるときに名前などの欄を保存する
+function sheet(html,ctx=null,label=''){commitSheet();menuCtx=ctx;$('#panel').innerHTML=html;$('#panel').setAttribute('aria-label',label);$('#sheet').hidden=false}
+function closeSheet(){commitSheet();menuCtx=null;$('#sheet').hidden=true;$('#panel').innerHTML='';onOk=null}
+const ctxList=()=>menuCtx&&S.lists.find(l=>l.id===menuCtx.lid);
+const ctxItem=()=>{const L=ctxList();return L&&L.items.find(i=>i.id===menuCtx.id)};
+const pressed=(act,on)=>document.querySelectorAll(`#panel [data-act=${act}]`).forEach(b=>b.setAttribute('aria-pressed',on(b)));
+function commitSheet(){
+  const c=menuCtx;if(!c)return;
+  let ch=false;
+  if(c.kind==='list'){
+    const L=ctxList(),n=$('#lname'),m=$('#lmemo');if(!L)return;
+    if(n){const v=n.value.trim().slice(0,80);if(v&&v!==L.name){L.name=v;ch=true}}
+    if(m){const v=m.value.replace(/\s+$/,'').slice(0,500);if(v!==(L.memo||'')){L.memo=v;ch=true}}
+  }else{
+    const it=ctxItem(),n=$('#mname')||$('#sname');if(!it||!n)return;
+    const v=n.value.trim().slice(0,it.h?40:120);if(v&&v!==it.t){it.t=v;ch=true}
+  }
+  if(ch){save();render()}
+}
+function itemMenu(L,i){
+  const sw=k=>`<button type="button" class="csw" data-act="icol" data-k="${k}" style="background:var(--c${k})" aria-label="${ICN[k]}" aria-pressed="${i.c===k}"></button>`;
+  sheet(`<div class="grab"></div>
+  <label for="mname">名前</label><input id="mname" maxlength="120" value="${esc(i.t)}" enterkeyhint="done" autocomplete="off">
+  <div class="crow"><span class="lab">色</span><small>行の左の線に出ます</small></div>
+  <div class="cgrid" role="group" aria-label="色"><span class="lab">淡い</span>${[1,2,3,4,5,6].map(sw).join('')}<span class="lab">濃い</span>${[7,8,9,10,11,12].map(sw).join('')}</div>
+  <button type="button" class="cnone" data-act="icol" data-k="0" aria-pressed="${!i.c}"><i></i>色なし</button>
+  <div class="btns"><button type="button" class="del" data-act="mdel">削除</button><button type="button" class="ok" data-act="cancel" style="flex:2">閉じる</button></div>
+  <p class="small">削除しても6秒間は下の「元に戻す」で戻せます</p>`,{kind:'item',lid:L.id,id:i.id},'持ち物のメニュー');
+}
+function secMenu(L,h){
+  sheet(`<div class="grab"></div>
+  <label for="sname">区切りの名前</label><input id="sname" maxlength="40" value="${esc(h.t)}" enterkeyhint="done" autocomplete="off">
+  <div class="tip">${MOVE}<span>見出しを長押ししたまま動かすと、中の持ち物ごと移動します</span></div>
+  <button type="button" class="wide danger" data-act="mdel">区切りを外す（中の持ち物は残る）</button>
+  <button type="button" class="wide ok2" data-act="cancel">閉じる</button>`,{kind:'sec',lid:L.id,id:h.id},'区切りのメニュー');
+}
+function settingsSheet(L){
+  sheet(`<div class="grab"></div><h2>リストの設定</h2>
+  <label for="lname">リストの名前</label><input id="lname" maxlength="80" value="${esc(L.name)}" enterkeyhint="done" autocomplete="off">
+  <label for="lmemo">メモ</label><textarea id="lmemo" maxlength="500" placeholder="集合時間、場所など">${esc(L.memo||'')}</textarea>
+  <span class="lab">帯の色</span>
+  <div class="chips" role="group" aria-label="帯の色">${PAL.map((p,k)=>`<button type="button" class="chip" data-act="lc" data-k="${k}" style="background:${p.a}" aria-label="${p.n}" aria-pressed="${L.c===k}"></button>`).join('')}</div>
+  <button class="toggle" type="button" data-act="donelast" aria-pressed="${S.opt.doneLast}"><span>チェック済みを下にまとめる<br><small style="font-weight:500;color:var(--sub)">全リスト共通</small></span><span class="sw"></span></button>
+  <div class="btns"><button type="button" class="del" data-act="dellist">リストを削除</button><button type="button" class="ok" data-act="cancel">閉じる</button></div>`,{kind:'list',lid:L.id},'リストの設定');
+}
+function newSecSheet(L){
+  onOk=()=>{
+    const L2=S.lists.find(l=>l.id===L.id);if(!L2)return;
+    const h={id:nid(),t:($('#nsname').value.trim()||'新しい区切り').slice(0,40),d:false,c:0,h:true};
+    change(()=>{L2.items.push(h);L2.tg=h.id});
+  };
+  sheet(`<h2>区切りを作る</h2><label for="nsname">区切りの名前</label><input id="nsname" maxlength="40" placeholder="例：食べ物、雨の日" enterkeyhint="done" autocomplete="off">
+  <p style="margin-top:8px;font-size:14px">リストの最後に作り、追加先にします。</p>
+  <div class="btns"><button type="button" data-act="cancel">やめる</button><button type="button" class="ok" data-act="ok">作る</button></div>`,null,'区切りを作る');
+  $('#nsname').focus();
+}
+function openMenu(id,isList){
+  if(isList){const L=S.lists.find(l=>l.id===id);if(L)settingsSheet(L);return}
+  const L=cur(),it=L&&L.items.find(i=>i.id===id);if(!it)return;
+  if(it.h)secMenu(L,it);else itemMenu(L,it);
+}
 let onOk=null;
 function confirmBox(title,text,ok,fn,red){
   onOk=fn;
@@ -356,18 +442,19 @@ document.addEventListener('click',e=>{
     change(()=>{L.items[idx].d=!L.items[idx].d});
     const r=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);if(r){r.classList.add('pop');r.focus({preventScroll:true})}
   }
-  else if(act==='edit'){edit=!edit;render()}
-  else if(act==='lc'&&L)change(()=>{L.c=Number(b.dataset.k)|0});
-  else if(act==='ic'&&idx>-1)change(()=>{L.items[idx].c=((L.items[idx].c|0)+1)%ICOL.length});
-  else if(act==='donelast')change(()=>{S.opt.doneLast=!S.opt.doneLast});
+  else if(act==='settings'&&L)settingsSheet(L);
+  else if(act==='lc'){const L2=ctxList(),k=Number(b.dataset.k)|0;if(L2){change(()=>{L2.c=k});pressed('lc',x=>x===b)}}
+  else if(act==='icol'){const it=ctxItem(),k=Number(b.dataset.k)|0;if(it){change(()=>{it.c=k});pressed('icol',x=>x===b)}}
+  else if(act==='donelast'){change(()=>{S.opt.doneLast=!S.opt.doneLast});pressed('donelast',()=>S.opt.doneLast)}
   else if(act==='pos'){change(()=>{S.opt.addTop=!S.opt.addTop})}
-  else if(act==='up'&&idx>0)change(()=>{const [x]=L.items.splice(idx,1);L.items.splice(idx-1,0,x)});
-  else if(act==='dn'&&idx>-1&&idx<L.items.length-1)change(()=>{const [x]=L.items.splice(idx,1);L.items.splice(idx+1,0,x)});
-  else if(act==='del'&&idx>-1){const x=L.items[idx];change(()=>L.items.splice(idx,1),x.h?`区切り「${x.t}」を外しました（中身は残ります）`:`「${x.t}」を削除しました`)}
+  else if(act==='mdel'){
+    const L2=ctxList(),x=ctxItem();menuCtx=null;closeSheet();
+    if(x)change(()=>L2.items.splice(L2.items.indexOf(x),1),x.h?`区切り「${x.t}」を外しました（中身は残ります）`:`「${x.t}」を削除しました`);
+  }
   else if(act==='tg'&&L){L.tg=id;save();render()}
-  else if(act==='addsec'&&L){change(()=>L.items.push({id:nid(),t:'新しい区切り',d:false,c:0,h:true}));const ins=document.querySelectorAll('.et');const last=ins[ins.length-1];if(last){last.focus();last.select()}}
+  else if(act==='newsec'&&L)newSecSheet(L);
   else if(act==='reset'&&L)confirmBox('チェックを全部外しますか？',`「${L.name}」の項目は残り、チェックだけ外れます。`,'全部外す',()=>change(()=>items(L).forEach(i=>i.d=false),'チェックを全部外しました'));
-  else if(act==='dellist'&&L)confirmBox('このリストを削除しますか？',`「${L.name}」と中の ${L.items.length} 項目が消えます。`,'削除する',()=>{edit=false;change(()=>{S.lists=S.lists.filter(x=>x.id!==L.id)},`「${L.name}」を削除しました`);location.hash=''},true);
+  else if(act==='dellist'){commitSheet();const L2=ctxList();if(L2)confirmBox('このリストを削除しますか？',`「${L2.name}」と中の ${L2.items.length} 項目が消えます。`,'削除する',()=>{change(()=>{S.lists=S.lists.filter(x=>x.id!==L2.id)},`「${L2.name}」を削除しました`);location.hash=''},true)}
   else if(act==='newlist')newListSheet();
   else if(act==='data')dataSheet();
   else if(act==='exfile')exportFile();
@@ -377,19 +464,144 @@ document.addEventListener('click',e=>{
   else if(act==='cancel')closeSheet();
   else if(act==='ok'){const f=onOk;onOk=null;if(f)f();closeSheet()}
 });
-document.addEventListener('change',e=>{
-  const L=cur();if(!L)return;
-  if(e.target.id==='lmemo'){const v=e.target.value.replace(/\s+$/,'').slice(0,500);if(v!==(L.memo||''))change(()=>{L.memo=v})}
-  else if(e.target.id==='lname'){const v=e.target.value.trim();if(v&&v!==L.name)change(()=>{L.name=v.slice(0,80)});else e.target.value=L.name}
-  else if(e.target.classList.contains('et')){
-    const it=L.items.find(i=>i.id===e.target.dataset.id);if(!it)return;
-    const v=e.target.value.trim();
-    if(v&&v!==it.t){it.t=v.slice(0,it.h?40:120);save()}else e.target.value=it.t;
-  }
-});
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#panel'))commitSheet()});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();
-  if(e.key==='Enter'&&!$('#sheet').hidden&&e.target.id==='nlname'){e.preventDefault();$('#panel .ok').click()}
+  const tid=e.target.id;
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!$('#sheet').hidden){
+    if(tid==='nlname'||tid==='nsname'){e.preventDefault();$('#panel .ok').click()}
+    else if(tid==='mname'||tid==='sname'){e.preventDefault();closeSheet()}
+    else if(tid==='lname'){e.preventDefault();commitSheet()}
+  }
+  // キーボードでは、区切りの見出しで Enter・スペース、行でメニューキーを押すとメニュー
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('sec')&&$('#sheet').hidden){e.preventDefault();openMenu(e.target.dataset.id)}
+});
+
+/* ---- 長押し: 動かすと並び替え、動かさずに離すとメニュー ---- */
+const HOLD=400,SLOP=8,MOVED=16;
+const pressable=t=>t&&t.closest?t.closest('#items .row,#items .sec,.scenes .scene'):null;
+document.addEventListener('pointerdown',e=>{
+  eat=0; // 次に押したら、前の「離した直後」は終わり
+  if(press||!e.isPrimary||!$('#sheet').hidden)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const el=pressable(e.target);if(!el)return;
+  press={el,id:el.dataset.id,pid:e.pointerId,x:e.clientX,y:e.clientY,mode:'wait'};
+  press.t=setTimeout(lift,HOLD);
+});
+function lift(){
+  const p=press;if(!p||p.mode!=='wait')return;
+  try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
+  if(p.el.classList.contains('scene')){p.mode='menu';openMenu(p.id,true);return}
+  const L=cur(),k=L?L.items.findIndex(i=>i.id===p.id):-1,ul=$('#items');
+  if(k<0||!ul||!ul.contains(p.el)){press=null;return}
+  // 区切りなら、次の区切りまでの持ち物もいっしょに動かす
+  const sec=!!L.items[k].h;let e=k+1;if(sec)while(e<L.items.length&&!L.items[e].h)e++;
+  const ids=new Set(L.items.slice(k,e).map(i=>i.id));
+  const li=p.el.closest('li'),r=li.getBoundingClientRect();
+  const f=document.createElement('div');f.className='floater';f.setAttribute('aria-hidden','true');
+  f.innerHTML=li.outerHTML+(sec?'':MOVE);
+  f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+  const slot=document.createElement('li');slot.className='slot';slot.setAttribute('aria-hidden','true');
+  slot.style.height=(sec?52:r.height)+'px';slot.innerHTML='<span>ここに入る</span>';
+  li.before(slot);
+  for(const x of ul.children)if(ids.has(x.dataset.id))x.classList.add('lifted');
+  document.body.append(f);document.body.classList.add('dragging');$('#hint').hidden=true;
+  Object.assign(p,{mode:'drag',ids,sec,done:!sec&&!!L.items[k].d,f,slot,offY:p.y-r.top,cy:p.y,moved:false});
+  requestAnimationFrame(edgeScroll);
+}
+// 並び替えの最中に「ほんとうの行（点線枠・浮いた行でないもの）」を dir の向きに探す
+const live=(n,dir)=>{while(n&&(n.classList.contains('slot')||n.classList.contains('lifted')||!n.dataset.id))n=n[dir];return n};
+const isDone=li=>!!(li&&li.querySelector('.row.on'));
+function placeSlot(){
+  const p=press,ul=$('#items');if(!ul)return;
+  let before=null;
+  for(const c of ul.children){
+    if(c===p.slot||c.classList.contains('lifted')||!c.dataset.id||(p.sec&&!c.classList.contains('sec')))continue;
+    const r=c.getBoundingClientRect();if(p.cy<r.top+r.height/2){before=c;break}
+  }
+  if(S.opt.doneLast&&!p.sec){
+    // チェック済みを下にまとめているときは、離したら本当に入る所にだけ点線枠を出す
+    // （未チェックの行はチェック済みの行の間に入れず、チェック済みの行は未チェックの行の間に入れない）
+    if(p.done)while(before&&!before.classList.contains('sec')&&!isDone(before))before=live(before.nextElementSibling,'nextElementSibling');
+    else{let b;while((b=live(before?before.previousElementSibling:ul.lastElementChild,'previousElementSibling'))&&isDone(b))before=b}
+  }
+  if(before)ul.insertBefore(p.slot,before);else if(ul.lastElementChild!==p.slot)ul.append(p.slot);
+}
+function edgeScroll(){
+  const p=press;if(!p||p.mode!=='drag')return;
+  const ab=$('#addbar'),bot=ab.hidden?innerHeight:ab.getBoundingClientRect().top,Z=64;
+  let v=0;
+  if(p.cy<Z)v=-Math.min(18,(Z-p.cy)/3+2);else if(p.cy>bot-Z)v=Math.min(18,(p.cy-bot+Z)/3+2);
+  if(v){const y0=scrollY;scrollBy(0,v);if(scrollY!==y0)placeSlot()}
+  requestAnimationFrame(edgeScroll);
+}
+document.addEventListener('pointermove',e=>{
+  const p=press;if(!p||e.pointerId!==p.pid)return;
+  if(p.mode==='wait'){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>SLOP){clearTimeout(p.t);press=null}return}
+  if(p.mode!=='drag')return;
+  e.preventDefault();
+  p.cy=e.clientY;if(Math.abs(p.cy-p.y)>MOVED)p.moved=true;
+  p.f.style.top=(p.cy-p.offY)+'px';
+  placeSlot();
+});
+function endPress(e,cancel){
+  const p=press;if(!p||e.pointerId!==p.pid)return;
+  clearTimeout(p.t);press=null;
+  if(p.mode==='wait')return;
+  eat=Date.now()+600; // 指を離したときの「クリック」で、チェックや開いたシートの操作が動かないように
+  if(p.mode!=='drag')return;
+  p.f.remove();document.body.classList.remove('dragging');
+  // 描き直しは、指の touchend が届いてから（先に行を消すと touchend が document まで届かない）
+  if(e.pointerType==='touch')setTimeout(()=>dropAt(p,cancel),0);else dropAt(p,cancel);
+}
+function dropAt(p,cancel){
+  const L=cur();
+  if(cancel||!L){render();return}
+  if(!p.moved){render();openMenu(p.id);return}
+  const mv=L.items.filter(i=>p.ids.has(i.id)),rest=L.items.filter(i=>!p.ids.has(i.id));
+  const near=dir=>live(p.slot[dir],dir),at=id=>rest.findIndex(i=>i.id===id);
+  let k;
+  if(p.sec){
+    // 区切りは「次の区切りの前」へ（見出しはデータと画面で順が同じ）
+    const n=near('nextElementSibling');k=n?at(n.dataset.id):-1;if(k<0)k=rest.length;
+  }else if(!S.opt.doneLast){
+    // 持ち物は「点線枠のすぐ上に見えている行（または見出し）の後ろ」へ（画面とデータの並びが同じ）
+    const b=near('previousElementSibling');k=b?at(b.dataset.id)+1:0;
+  }else{
+    // チェック済みを下にまとめているときは、画面は区切りごとに「未チェック→チェック済み」の順。
+    // 点線枠のある区切りの中で、動かす行と同じ側（未チェック／チェック済み）の行だけを見て、
+    // 「点線枠より上にある同じ側の行のうち、いちばん下の行の後ろ」へ入れる。
+    // そうすると、描き直した画面でも点線枠の位置に出る（同じ側の行どうしの順は保たれる）
+    let h=null,b=null;
+    for(let n=near('previousElementSibling');n;n=live(n.previousElementSibling,'previousElementSibling')){
+      if(n.classList.contains('sec')){h=n;break}
+      if(!b&&isDone(n)===p.done)b=n;
+    }
+    const s=h?at(h.dataset.id)+1:0;let e=s;while(e<rest.length&&!rest[e].h)e++;
+    if(b)k=at(b.dataset.id)+1;
+    else{
+      // 上に同じ側の行が無い: 区切りの中の同じ側の最初の行の前（無ければ、未チェックは区切りの頭、チェック済みは区切りの終わり）
+      k=rest.slice(s,e).findIndex(i=>!!i.d===p.done);k=k<0?(p.done?e:s):s+k;
+    }
+  }
+  rest.splice(k,0,...mv);
+  if(rest.every((x,j)=>x===L.items[j]))render();else change(()=>{L.items=rest});
+}
+document.addEventListener('pointerup',e=>endPress(e,false));
+document.addEventListener('pointercancel',e=>endPress(e,true));
+// 離した直後の、押さずに来るクリックを食べる（開いたばかりのシートの中に当たっても食べる）。
+// 本当に押したときは先に pointerdown が来て eat=0 になるので、食べない
+document.addEventListener('click',e=>{if(eat&&Date.now()<eat){eat=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+// 指のときは、離したあとのマウス代わりの操作（フォーカス移動・クリック）そのものを止める
+document.addEventListener('touchend',e=>{if(eat&&Date.now()<eat&&e.cancelable)e.preventDefault()},{passive:false});
+// 押さずに来る mousedown（指のタップの代わりに出るもの）で欄にフォーカスが移らないように
+document.addEventListener('mousedown',e=>{if(eat&&Date.now()<eat)e.preventDefault()},true);
+document.addEventListener('touchmove',e=>{if(press&&press.mode==='drag'&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('dragstart',e=>{if(pressable(e.target))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{
+  const el=pressable(e.target);if(!el)return;
+  e.preventDefault();
+  if(!press)openMenu(el.dataset.id,el.classList.contains('scene')); // 右クリック・メニューキー
 });
 $('#addbar').addEventListener('submit',e=>{
   e.preventDefault();
@@ -415,7 +627,7 @@ $('#addin').addEventListener('paste',e=>{
   const inp=$('#addin');inp.value=(inp.value.trim()?inp.value.trim()+'、':'')+parts.join('、');
 });
 $('#addbar').addEventListener('mousedown',e=>{if(e.target.closest('button[type=button]'))e.preventDefault()});
-window.addEventListener('hashchange',()=>{edit=false;closeSheet();render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{closeSheet();render();window.scrollTo(0,0)});
 
 if(migrated){migrated=false;save()}else if(!localStorage.getItem(KEY))write();
 render();
