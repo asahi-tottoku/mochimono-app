@@ -284,8 +284,12 @@ function toast(msg,canUndo){
   clearTimeout(toastT);toastT=setTimeout(hideToast,6000);
 }
 function hideToast(){clearTimeout(toastT);$('#toast').hidden=true;undoSnap=null}
-// 通知の外を押したら、すぐ消す（押した所の本来の動作はそのまま効く）
-document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.hidden&&!t.contains(e.target))hideToast()},true);
+// 通知の外を押して、動かさずに離したら、すぐ消す（押した所の本来の動作はそのまま効く）。
+// スクロールのために指を置いただけでは消さない（消すと「元に戻す」が効かなくなるため）
+let toastDown=null;
+document.addEventListener('pointerdown',e=>{const t=$('#toast');toastDown=!t.hidden&&e.isPrimary&&!t.contains(e.target)?{id:e.pointerId,x:e.clientX,y:e.clientY}:null},true);
+document.addEventListener('pointerup',e=>{const d=toastDown;toastDown=null;if(d&&d.id===e.pointerId&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<=10&&!$('#toast').hidden)hideToast()},true);
+document.addEventListener('pointercancel',()=>{toastDown=null},true);
 $('#undo').addEventListener('click',()=>{
   if(!undoSnap)return;
   const back=clean(JSON.parse(undoSnap));hideToast();
@@ -295,7 +299,7 @@ $('#undo').addEventListener('click',()=>{
 window.addEventListener('storage',e=>{
   if(e.key!==KEY)return;
   const n=load();if(!n||n.at<=S.at)return;
-  S=n;
+  S=n;hideToast(); // 前の「元に戻す」の控えは、別のタブの変更を消してしまうので捨てる
   const typing=document.activeElement&&document.activeElement.matches('input,select,textarea');
   if(!typing&&!(press&&press.mode==='drag'))render();
 });
